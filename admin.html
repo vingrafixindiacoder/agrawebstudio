@@ -1,3 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page editor</title>
+<style>body{margin:0;font:15px system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}div{padding:10px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ccc}input{padding:6px;flex:1;min-width:180px}button{padding:6px 14px}iframe{flex:1;border:0}</style></head><body>
+<div><input id="t" aria-label="Google title" placeholder="Google title"><input id="d" aria-label="Google description" placeholder="Google description"><input id="p" aria-label="WhatsApp number" placeholder="WhatsApp number with country code"><button id="v">Show/hide privacy popup</button><button id="s">Download index.html</button></div>
+<iframe id="f" src="index.html" title="Editable page"></iframe>
+<script>
+const $ = id => document.getElementById(id);
+$('f').addEventListener('load', () => {
+  const doc = $('f').contentDocument, meta = doc.querySelector('meta[name=description]');
+  doc.body.contentEditable = 'true';
+  doc.querySelectorAll('details').forEach(x => x.open = true);
+  doc.addEventListener('click', e => { if (e.target.closest('a,button,summary')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  $('t').value = doc.title; $('d').value = meta.content;
+  const wa = doc.querySelector('a[href*="wa.me/"]');
+  $('p').value = wa ? wa.getAttribute('href').match(/wa\.me\/(\d*)/)[1] : '';
+  $('v').onclick = () => doc.getElementById('privacy-popover').classList.toggle('open');
+  $('s').onclick = () => {
+    const c = doc.documentElement.cloneNode(true), q = s => c.querySelectorAll(s);
+    c.querySelector('body').removeAttribute('contenteditable');
+    q('details,dialog').forEach(x => x.removeAttribute('open'));
+    q('.open').forEach(x => x.classList.remove('open'));
+    q('.scrolled').forEach(x => x.classList.remove('scrolled'));
+    q('#scroll-progress').forEach(x => x.removeAttribute('style'));
+    c.querySelector('title').textContent = $('t').value;
+    c.querySelector('meta[name=description]').setAttribute('content', $('d').value);
+    const n = $('p').value.replace(/\D/g, '');
+    if (n) q('a[href*="wa.me/"]').forEach(a => a.setAttribute('href', a.getAttribute('href').replace(/wa\.me\/\d*/, 'wa.me/' + n)));
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + c.outerHTML], {type: 'text/html'}));
+    link.download = 'index.html'; link.click();
+  };
+});
+</script></body></html>
 <!DOCTYPE html>
 <html lang="en">
 <head>
