@@ -1190,3 +1190,8 @@ figure.post-row { margin: 0; }
 }
 @media (max-width: 782px) { body.admin-bar .nav-wrap { top: 46px; } }
 @media (max-width: 600px) { body.admin-bar .nav-wrap { top: 0; } }
+
+/* Custom colours and font */
+body, button, input, textarea, select { font-family: 'Google Sans Flex', system-ui, sans-serif; }
+.card.popular { --orange: #ff4d21; box-shadow: 0 30px 70px -24px rgba(255, 77, 33, .35); }
+.nav-wa, .nav-wa:hover { background: #1dd138; }
